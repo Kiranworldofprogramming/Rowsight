@@ -4,15 +4,6 @@ Open a spreadsheet or data file and read it one row at a time. Everything happen
 
 **Formats:** Excel (.xlsx .xls .xlsm .ods), CSV, TSV, JSON, JSON Lines, YAML, Markdown tables, XML.
 
-## Run it
-
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm test         # unit tests (vitest)
-npm run build && npm start   # production build (the installable/offline app only works here)
-```
-
 ## Features
 
 - **Finding rows:** search every column (`/`), filters, sort, jump palette (`Ctrl+K`), list sidebar (resizable, `S`).
