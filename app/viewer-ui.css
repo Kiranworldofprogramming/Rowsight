@@ -128,11 +128,29 @@
 .list__items { list-style: none; margin: 0; padding: 2px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; position: relative; }
 .li {
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; scroll-margin: 4px 0 84px;
-  transition: border-color 0.2s, box-shadow 0.25s;
+  transition: border-color 0.2s, box-shadow 0.35s, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
   animation: li-next 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 30ms);
 }
 .list__items[data-dir="prev"] .li { animation-name: li-prev; }
 .li:hover, .li.is-current { border-color: color-mix(in srgb, var(--fc, var(--accent)) 60%, var(--line)); }
+/* Hover: like the card fields, the row floats, tilts towards the mouse (see lib/hoverFx.js), glows and ripples.
+   Rows are wide, so they tilt less; open rows are tall, so even less. */
+.li { position: relative; --tx: 0deg; --ty: 0deg; --sx: 0px; --tilt: 0.35; }
+.li.is-open { --tilt: 0.12; }
+.li:hover {
+  transform: perspective(1400px) translateY(-4px) rotateX(calc(var(--ty) * var(--tilt))) rotateY(calc(var(--tx) * var(--tilt)));
+  box-shadow:
+    var(--sx) 16px 30px -16px rgba(0, 0, 0, 0.5),
+    0 0 24px -8px color-mix(in srgb, var(--fc, var(--accent)) 50%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--fc, var(--accent)) 30%, transparent);
+}
+.li > .li__head, .li > .li__fold { position: relative; z-index: 1; }
+.li::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--fc, var(--accent)) 14%, transparent), transparent 65%);
+}
+.li:hover::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .li:hover { transform: none; } }
 .li.is-current { background: color-mix(in srgb, var(--fc, var(--accent)) 8%, var(--surface)); }
 .li.is-open { box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.6); }
 .li__head { display: flex; align-items: center; padding-right: 8px; }
@@ -252,7 +270,8 @@ body:has(.is-focus) .site-foot { display: none; }
   .shell--viewer { max-width: none !important; }
   .layout { grid-template-columns: 1fr !important; }
   .row { border: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; }
-  .field { break-inside: avoid; background: #fff !important; border-color: #bbb !important; }
+  .field { break-inside: avoid; background: #fff !important; border-color: #bbb !important; transform: none !important; box-shadow: none !important; }
+  .field::before, .ripple { display: none !important; }
   .row__title { color: #000; }
   .code { max-height: none; white-space: pre-wrap; }
   .note-box { display: block; }

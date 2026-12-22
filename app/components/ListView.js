@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { splitHighlight } from "../lib/values";
 import ValueView from "./ValueView";
+import { ripple, tilt, untilt } from "../lib/hoverFx";
 
 const PAGE = 50;
 const PREVIEW_COLS = 3;
@@ -29,6 +30,9 @@ function Item({ i, k, row, headers, columns, titleCol, query, current, open, sta
       data-row={i}
       className={`li ${current ? "is-current" : ""} ${open ? "is-open" : ""} ${reviewed ? "is-reviewed" : ""}`}
       style={{ "--i": Math.min(k, 14) }}
+      onPointerEnter={ripple}
+      onPointerMove={tilt}
+      onPointerLeave={untilt}
     >
       <div className="li__head">
         <button

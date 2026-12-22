@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import ValueView from "./ValueView";
+import { ripple, tilt, untilt } from "../lib/hoverFx";
 
 export default function RowCard({
   headers,
@@ -90,7 +91,14 @@ export default function RowCard({
           const v = values[i];
           const wide = v.length > 70 || v.includes("\n");
           return (
-            <div className={`field ${wide ? "field--wide" : ""}`} key={i} style={{ "--i": Math.min(k, 12) }}>
+            <div
+              className={`field ${wide ? "field--wide" : ""}`}
+              key={i}
+              style={{ "--i": Math.min(k, 12) }}
+              onPointerEnter={ripple}
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
+            >
               <dt>{headers[i]}</dt>
               <dd><ValueView value={v} query={query} /></dd>
               {v && (

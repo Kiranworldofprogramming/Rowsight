@@ -14,6 +14,13 @@
     radial-gradient(ellipse 55% 55% at 100% 100%, #fde6c8 0%, transparent 70%),
     radial-gradient(ellipse 50% 50% at 0% 100%, #e6dcff 0%, transparent 70%),
     linear-gradient(160deg, #f3f8f6, #eef2fa);
+  /* Dark theme page background: deep teal, indigo, amber and plum glows */
+  --page-bg-dark:
+    radial-gradient(ellipse 60% 55% at 0% 0%, #143d30 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 100% 0%, #1c2858 0%, transparent 70%),
+    radial-gradient(ellipse 55% 55% at 100% 100%, #3d2814 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 0% 100%, #2f1c4a 0%, transparent 70%),
+    linear-gradient(160deg, #111a17, #12161f);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -25,7 +32,7 @@
     --accent: #4fb88c;
     --accent-ink: #0d1612;
     --danger: #ff8a7d;
-    --page-bg: var(--bg);
+    --page-bg: var(--page-bg-dark);
   }
 }
 :root[data-theme="dark"] {
@@ -37,7 +44,7 @@
   --accent: #4fb88c;
   --accent-ink: #0d1612;
   --danger: #ff8a7d;
-  --page-bg: var(--bg);
+  --page-bg: var(--page-bg-dark);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -131,7 +138,7 @@ select, input[type="number"] {
   grid-template-rows: minmax(0, 1fr);
   gap: 20px;
 }
-.content { min-width: 0; height: 100%; overflow-y: auto; }
+.content { min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; } /* tilted rows must not cause sideways scrolling */
 
 .side {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
@@ -188,8 +195,8 @@ a.btn { display: inline-block; text-decoration: none; }
 @keyframes v-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes v-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes v-slide-l { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-@keyframes v-field-next { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes v-field-prev { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes v-field-next { from { opacity: 0; translate: 28px 0; } to { opacity: 1; translate: none; } } /* translate, so hover can use transform */
+@keyframes v-field-prev { from { opacity: 0; translate: -28px 0; } to { opacity: 1; translate: none; } }
 @keyframes v-pop { 0% { opacity: 0; transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes v-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
@@ -261,6 +268,36 @@ a.btn { display: inline-block; text-decoration: none; }
 .fields { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .field { position: relative; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 55%, var(--surface)); transition: border-color 0.2s; }
 .field:hover { border-color: color-mix(in srgb, var(--fc, var(--accent)) 55%, var(--line)); }
+/* Hover: the field floats up and tilts towards the mouse (RowCard sets --tx, --ty, --sx, --mx, --my),
+   with a coloured glow, a light that follows the mouse and a ripple where the mouse enters. */
+.field {
+  --tx: 0deg; --ty: 0deg; --sx: 0px; --tilt: 1;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+}
+.field--wide { --tilt: 0.25; } /* wide fields tilt less, or their far edges swing too much */
+.field:hover {
+  transform: perspective(1100px) translateY(-6px) rotateX(calc(var(--ty) * var(--tilt))) rotateY(calc(var(--tx) * var(--tilt)));
+  box-shadow:
+    var(--sx) 18px 34px -16px rgba(0, 0, 0, 0.5),
+    0 0 24px -6px color-mix(in srgb, var(--fc, var(--accent)) 55%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--fc, var(--accent)) 35%, transparent);
+}
+.field > dt, .field > dd { position: relative; z-index: 1; }
+.field::before { content: ""; position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.field::before { inset: 0; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--fc, var(--accent)) 16%, transparent), transparent 65%); }
+.field:hover::before { opacity: 1; }
+.ripple {
+  position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; pointer-events: none;
+  border: 2px solid color-mix(in srgb, var(--fc, var(--accent)) 65%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--fc, var(--accent)) 14%, transparent), inset 0 0 10px color-mix(in srgb, var(--fc, var(--accent)) 30%, transparent);
+  animation: v-ripple 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes v-ripple { from { scale: 0.2; opacity: 0.95; } to { scale: 13; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .field:hover { transform: none; }
+  .ripple { display: none; }
+}
 .field--wide { grid-column: 1 / -1; }
 .field dt { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
 .field dd { margin: 4px 0 0; }
@@ -274,7 +311,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .copy:hover { color: var(--ink); border-color: var(--accent); }
 .copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .copy--row { padding: 6px 12px; font-size: 0.8rem; }
-.copy--field { position: absolute; top: 8px; right: 8px; opacity: 0; }
+.copy--field { position: absolute; top: 8px; right: 8px; z-index: 2; opacity: 0; }
 .field:hover .copy--field, .copy--field:focus-visible { opacity: 1; }
 @media (hover: none) { .copy--field { opacity: 1; } }
 
