@@ -2,11 +2,18 @@
   --bg: #f3f5f1;
   --surface: #ffffff;
   --ink: #1b2a24;
-  --muted: #66756d;
+  --muted: #56645d; /* dark enough to read on the coloured background */
   --line: #d5ddd7;
   --accent: #1f6b4f;
   --accent-ink: #ffffff;
   --danger: #a4332a;
+  /* Light theme page background: soft green, blue, violet and peach glows (matches the landing page colours) */
+  --page-bg:
+    radial-gradient(ellipse 60% 55% at 0% 0%, #c6efdc 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 100% 0%, #d3e0ff 0%, transparent 70%),
+    radial-gradient(ellipse 55% 55% at 100% 100%, #fde6c8 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 0% 100%, #e6dcff 0%, transparent 70%),
+    linear-gradient(160deg, #f3f8f6, #eef2fa);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -18,6 +25,7 @@
     --accent: #4fb88c;
     --accent-ink: #0d1612;
     --danger: #ff8a7d;
+    --page-bg: var(--bg);
   }
 }
 :root[data-theme="dark"] {
@@ -29,6 +37,7 @@
   --accent: #4fb88c;
   --accent-ink: #0d1612;
   --danger: #ff8a7d;
+  --page-bg: var(--bg);
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -39,6 +48,8 @@
 html, body { margin: 0; }
 body {
   background: var(--bg);
+  background: var(--page-bg, var(--bg));
+  background-attachment: fixed;
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
